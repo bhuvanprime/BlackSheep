@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGameStore, getMaxImposters } from '../store/useGameStore';
 import { Stepper } from '../components/Stepper';
@@ -13,6 +14,20 @@ export function SettingsScreen() {
     ? categories.find(c => c.id === selectedCategoryIds[0])?.name
     : `${categories.find(c => c.id === selectedCategoryIds[0])?.name} +${selectedCategoryIds.length - 1}`;
 
+  // Hidden shortcut: tap the logo 3 times quickly to open the word editor login.
+  const logoTaps = useRef({ count: 0, last: 0 });
+  const handleLogoTap = () => {
+    const now = Date.now();
+    const taps = logoTaps.current;
+    taps.count = now - taps.last < 500 ? taps.count + 1 : 1;
+    taps.last = now;
+    if (taps.count >= 3) {
+      taps.count = 0;
+      // The editor is a separate page, not a route inside the game.
+      window.location.href = `${import.meta.env.BASE_URL}admin.html`;
+    }
+  };
+
   const handleStartGame = () => {
     startGame();
     navigate('/pass');
@@ -22,7 +37,11 @@ export function SettingsScreen() {
     <div className="screen-container">
       <div className={styles.bannerContainer}>
         <div className={styles.bannerImageWrapper}>
-          <img src={`${import.meta.env.BASE_URL}banner.png`} alt="Black Sheep" className={styles.bannerImage} />
+          <img src={`${import.meta.env.BASE_URL}banner.png`} alt="Black Sheep" className={styles.bannerImage}
+            onClick={handleLogoTap}
+            style={{ touchAction: 'manipulation' }}
+            draggable={false}
+          />
         </div>
       </div>
 
