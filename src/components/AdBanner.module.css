@@ -1,0 +1,20 @@
+/* Space is reserved up front so the timer screen doesn't jump when the ad
+   arrives; if AdSense has no ad to show, the slot collapses. */
+.slot {
+  width: 100%;
+  min-height: 60px;
+  margin-top: var(--spacing-xl); /* keep clear of the Game Over button */
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.slot:has(.ins[data-ad-status='unfilled']) {
+  display: none;
+}
+
+.ins {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+}

@@ -1,0 +1,9 @@
+# Cloudflare Pages response headers.
+
+# Built JS/CSS have hashed names, so they can be cached for a year.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Keep the word editor out of search results.
+/admin*
+  X-Robots-Tag: noindex

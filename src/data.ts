@@ -1,39 +1,81 @@
 import type { Category } from './types';
 
-function buildSimpleCategory(id: string, name: string, words: string[]): Category {
+// Each entry is [word, hint]. The hint is what the imposter may see, so it
+// must never contain the word itself.
+function buildSimpleCategory(id: string, name: string, entries: [string, string][]): Category {
   return {
     id,
     name,
-    words: words.map(text => ({ text, hints: [`It's related to ${name}`, `Think about common ${name.toLowerCase()}`] }))
+    words: entries.map(([text, hint]) => ({ text, hints: [hint] }))
   };
 }
 
-const easyWords = [
-  'Apple', 'Dog', 'Car', 'House', 'Tree', 'Cat', 'Sun', 'Moon', 'Star', 'Water',
-  'Fire', 'Earth', 'Bird', 'Fish', 'Book', 'Pen', 'Chair', 'Table', 'Shoe', 'Hat',
-  'Door', 'Window', 'Clock', 'Phone', 'Cup', 'Plate', 'Spoon', 'Fork', 'Knife', 'Bed',
-  'Pillow', 'Blanket', 'Shirt', 'Pants', 'Socks', 'Ball', 'Bike', 'Bus', 'Train', 'Plane'
+const easyWords: [string, string][] = [
+  ['Apple', 'Keeps the doctor away'], ['Dog', "Man's best friend"], ['Car', 'Four wheels and a steering wheel'],
+  ['House', 'The place you live'], ['Tree', 'Has roots and leaves'], ['Cat', 'Purrs and meows'],
+  ['Sun', 'Rises in the east'], ['Moon', 'Shines at night and has phases'], ['Star', 'Twinkles in the night sky'],
+  ['Water', 'You drink it every day'], ['Fire', 'Hot, bright and orange'], ['Earth', 'Our planet'],
+  ['Bird', 'Has feathers and wings'], ['Fish', 'Lives underwater'], ['Book', 'Has pages to read'],
+  ['Pen', 'You write with it'], ['Chair', 'You sit on it'], ['Table', 'You eat or work at it'],
+  ['Shoe', 'Worn on your feet'], ['Hat', 'Worn on your head'], ['Door', 'Open it to enter a room'],
+  ['Window', 'Glass you look through'], ['Clock', 'Has hands but no arms'], ['Phone', 'You call people with it'],
+  ['Cup', 'Holds your tea'], ['Plate', 'You eat food off it'], ['Spoon', 'Used for soup'],
+  ['Fork', 'Has prongs'], ['Knife', 'Used to cut food'], ['Bed', 'You sleep on it'],
+  ['Pillow', 'Rest your head on it'], ['Blanket', 'Keeps you warm at night'], ['Shirt', 'Has buttons and a collar'],
+  ['Pants', 'Worn on your legs'], ['Socks', 'Come in pairs, go inside shoes'], ['Ball', 'Round, you kick or throw it'],
+  ['Bike', 'Two wheels and pedals'], ['Bus', 'Public transport with many seats'], ['Train', 'Runs on tracks'],
+  ['Plane', 'Flies in the sky']
 ];
 
-const trendWords = [
-  'TikTok', 'Selfie', 'Viral', 'Influencer', 'Meme', 'Reels', 'Podcast', 'Vlog', 'Streaming', 'Hashtag',
-  'Challenge', 'Unboxing', 'Clickbait', 'Algorithm', 'Trending', 'Cancellation', 'Stan', 'Ship', 'Ghosting', 'Rizz',
-  'Cap', 'Flex', 'Glow up', 'Savage', 'Slay', 'Vibe', 'Aesthetic', 'POV', 'ASMR', 'Crypto',
-  'NFT', 'Metaverse', 'AI', 'ChatGPT', 'Deepfake', 'Filter', 'Story', 'Swipe', 'Notification', 'Troll'
+const trendWords: [string, string][] = [
+  ['TikTok', 'Short video app'], ['Selfie', 'A photo of yourself'], ['Viral', 'Spreads fast online'],
+  ['Influencer', 'Paid to post'], ['Meme', 'Funny picture with text'], ['Reels', 'Instagram short videos'],
+  ['Podcast', 'A talk show you listen to'], ['Vlog', 'Video diary'], ['Streaming', 'Watching live online'],
+  ['Hashtag', 'Starts with #'], ['Challenge', 'Everyone tries the same stunt'], ['Unboxing', 'Opening a new product on camera'],
+  ['Clickbait', 'Misleading headline'], ['Algorithm', 'Decides what shows in your feed'], ['Trending', 'What everyone is talking about now'],
+  ['Cancellation', 'Public backlash online'], ['Stan', 'Obsessive fan'], ['Ship', 'Wanting two people together'],
+  ['Ghosting', 'Disappearing without replying'], ['Rizz', 'Charm or flirting skill'], ['Cap', 'Slang for a lie'],
+  ['Flex', 'Showing off'], ['Glow up', 'A big change for the better'], ['Savage', 'Brutally honest'],
+  ['Slay', 'Doing something amazingly'], ['Vibe', 'A mood or feeling'], ['Aesthetic', 'A pretty look or style'],
+  ['POV', 'Point of view'], ['ASMR', 'Whispering and tapping sounds'], ['Crypto', 'Digital money'],
+  ['NFT', 'Digital ownership token'], ['Metaverse', 'A virtual world'], ['AI', 'Machines that think'],
+  ['ChatGPT', 'Chatbot that writes answers'], ['Deepfake', 'Fake face-swap video'], ['Filter', 'Changes how your photo looks'],
+  ['Story', 'Disappears after 24 hours'], ['Swipe', 'Finger motion on a screen'], ['Notification', 'Your phone pings'],
+  ['Troll', 'Annoys people online on purpose']
 ];
 
-const entertainmentWords = [
-  'Movie', 'Actor', 'Music', 'Concert', 'Popcorn', 'Theater', 'Director', 'Camera', 'Action', 'Drama',
-  'Comedy', 'Horror', 'Romance', 'Sci-Fi', 'Fantasy', 'Animation', 'Documentary', 'Musician', 'Singer', 'Band',
-  'Guitar', 'Piano', 'Drums', 'Microphone', 'Stage', 'Audience', 'Tickets', 'Festival', 'Magic', 'Circus',
-  'Dance', 'Ballet', 'Opera', 'Play', 'Script', 'Oscar', 'Grammy', 'Red Carpet', 'Celebrity', 'Fame'
+const entertainmentWords: [string, string][] = [
+  ['Movie', 'Watched in a cinema'], ['Actor', 'Plays a role'], ['Music', 'Has rhythm and melody'],
+  ['Concert', 'Live performance'], ['Popcorn', 'Cinema snack'], ['Theater', 'Where plays are performed'],
+  ['Director', 'Shouts "Action!"'], ['Camera', 'Records the scene'], ['Action', 'Fights and explosions'],
+  ['Drama', 'Serious and emotional'], ['Comedy', 'Makes you laugh'], ['Horror', 'Scary'],
+  ['Romance', 'Love story'], ['Sci-Fi', 'Space and future tech'], ['Fantasy', 'Dragons and magic'],
+  ['Animation', 'Cartoons'], ['Documentary', 'A film about real life'], ['Musician', 'Plays an instrument'],
+  ['Singer', 'Performs with their voice'], ['Band', 'A group that plays together'], ['Guitar', 'Six strings'],
+  ['Piano', 'Black and white keys'], ['Drums', 'Hit with sticks'], ['Microphone', 'Makes your voice louder'],
+  ['Stage', 'Where performers stand'], ['Audience', 'People watching'], ['Tickets', 'Needed to get in'],
+  ['Festival', 'Big celebration with many shows'], ['Magic', 'Tricks and illusions'], ['Circus', 'Clowns and acrobats'],
+  ['Dance', 'Moving to music'], ['Ballet', 'Dancing on your toes'], ['Opera', 'Dramatic singing on stage'],
+  ['Play', 'A live story on stage'], ['Script', 'Written lines for actors'], ['Oscar', 'Golden statue award'],
+  ['Grammy', 'Music award'], ['Red Carpet', 'Celebrities walk on it'], ['Celebrity', 'A famous person'],
+  ['Fame', 'Being known by everyone']
 ];
 
-const everydayThings = [
-  'Toothbrush', 'Keys', 'Wallet', 'Phone', 'Shoes', 'Comb', 'Soap', 'Shampoo', 'Towel', 'Mirror',
-  'Toilet', 'Shower', 'Sink', 'Stove', 'Oven', 'Fridge', 'Microwave', 'Toaster', 'Blender', 'Coffee Maker',
-  'Mug', 'Glass', 'Bowl', 'Pan', 'Pot', 'Broom', 'Mop', 'Trash Can', 'Vacuum', 'Laundry',
-  'Iron', 'Hanger', 'Scissors', 'Tape', 'Glue', 'Paper', 'Notebook', 'Backpack', 'Umbrella', 'Watch'
+const everydayThings: [string, string][] = [
+  ['Toothbrush', 'Morning and night routine'], ['Keys', 'Unlock doors'], ['Wallet', 'Holds your cash and cards'],
+  ['Charger', 'Powers up your phone'], ['Slippers', 'Worn around the house'], ['Comb', 'Fixes your hair'],
+  ['Soap', 'Makes bubbles when you wash'], ['Shampoo', 'For your hair in the shower'], ['Towel', 'Dries you off'],
+  ['Mirror', 'Shows your reflection'], ['Toilet', 'Found in the bathroom'], ['Shower', 'Water from above'],
+  ['Sink', 'Where you wash your hands'], ['Stove', 'Cooking on a flame'], ['Oven', 'Bakes things'],
+  ['Fridge', 'Keeps food cold'], ['Microwave', 'Heats food in minutes'], ['Toaster', 'Makes bread crispy'],
+  ['Blender', 'Makes smoothies'], ['Coffee Maker', 'Morning brew'], ['Mug', 'Big cup with a handle'],
+  ['Glass', 'You drink from it'], ['Bowl', 'For cereal or soup'], ['Pan', 'Used for frying'],
+  ['Pot', 'Used for boiling'], ['Broom', 'Sweeps the floor'], ['Mop', 'Cleans a wet floor'],
+  ['Trash Can', 'Where garbage goes'], ['Vacuum', 'Sucks up dust'], ['Laundry', 'Dirty clothes'],
+  ['Iron', 'Removes wrinkles'], ['Hanger', 'Holds clothes in the cupboard'], ['Scissors', 'Cut paper'],
+  ['Tape', 'A sticky roll'], ['Glue', 'Sticks things together'], ['Paper', 'Write or print on it'],
+  ['Notebook', 'Lined pages for school'], ['Backpack', 'Carried on your back'], ['Umbrella', 'Rain protection'],
+  ['Watch', 'Worn on your wrist']
 ];
 
 export const standardCategories: Category[] = [
@@ -50,11 +92,11 @@ export const importedCategories: Category[] = [
     words: [
       { text: 'Anniyan', hints: ['Vigilante with multiple personalities', 'Uses Garuda Puranam punishments', 'Played by Vikram'] },
       { text: 'Chitti', hints: ['Humanoid robot', 'Created by Dr. Vaseegaran', 'Played by Rajinikanth'] },
-      { text: 'Velu Nayakar', hints: ['Mumbai underworld don', 'Nallavana Kettavana?', 'Played by Kamal Haasan'] },
+      { text: 'Velu Nayakar', hints: ['Mumbai underworld don', 'Mani Ratnam gangster classic', 'Played by Kamal Haasan'] },
       { text: 'Baasha', hints: ['Auto driver with a dark past', 'Mumbai mafia don', 'Played by Rajinikanth'] },
       { text: 'Muthupandi', hints: ['"Hi Chellam!"', 'Obsessive lover in Ghilli', 'Played by Prakash Raj'] },
       { text: 'Kaipulla', hints: ['Varutha Padadha Valibar Sangam leader', 'Always gets beaten up', 'Played by Vadivelu in Winner'] },
-      { text: 'Nesamani', hints: ['Contractor from Friends', 'Hit by a hammer', '#PrayForNesamani'] },
+      { text: 'Nesamani', hints: ['Contractor from Friends', 'Hit by a hammer', 'Viral 2019 prayer trend'] },
       { text: 'Mark Antony', hints: ['Arch-rival of Baasha', 'Unique laughing style', 'Played by Raghuvaran'] },
       { text: 'Neelambari', hints: ['Arrogant antagonist in Padayappa', 'Waited 18 years for revenge', 'Played by Ramya Krishnan'] },
       { text: 'Assault Sethu', hints: ['Madurai gangster', 'Subject of a comedy film in Jigarthanda', 'Played by Bobby Simha'] },
@@ -72,16 +114,16 @@ export const importedCategories: Category[] = [
       { text: 'Mankatha Vinayak', hints: ['Corrupt police officer', 'Masterminds a massive heist', 'Played by Ajith'] },
       { text: 'Sivaji', hints: ['Returns from USA to do good', 'Fights corruption with "Boss" avatar', 'Played by Rajinikanth'] },
       { text: 'Pachaiyappan', hints: ['Traffic police who goes rogue', 'Also from the movie Anniyan', 'Played by Vikram'] },
-      { text: 'Kabali', hints: ['Malaysian don', '"Kabali da!"', 'Played by Rajinikanth'] },
-      { text: 'Rocky', hints: ['Violent gangster with a hammer', 'From the movie Rocky', 'Played by Vasanth Ravi'] },
+      { text: 'Kabali', hints: ['Malaysian don', 'Pa. Ranjith film', 'Played by Rajinikanth'] },
+      { text: 'Rocky', hints: ['Violent gangster with a hammer', 'Bloody revenge drama', 'Played by Vasanth Ravi'] },
       { text: 'Ambi', hints: ['Strict, rule-following lawyer', 'One of Anniyan\'s personalities', 'Played by Vikram'] },
-      { text: 'Saroja Devi (Character)', hints: ['Classic actress archetype', 'Often referenced in comedy tracks', 'Symbol of old-school glamour'] },
+      { text: 'Chandramukhi', hints: ['Spirit of a dancer', 'Possesses Ganga', 'Played by Jyothika'] },
       { text: 'Vandiyathevan', hints: ['Playful, brave warrior', 'Travels the Chola kingdom', 'Played by Karthi in Ponniyin Selvan'] },
       { text: 'Nandhini', hints: ['Scheming, beautiful antagonist', 'Seeks revenge on the Cholas', 'Played by Aishwarya Rai'] },
-      { text: 'Sena', hints: ['Local thug turned powerful', 'From the movie Sena', 'Played by Sathyaraj'] },
-      { text: 'Goundamani (Characters)', hints: ['King of sarcastic counters', 'Frequent collaborator with Senthil', 'Legendary comedian'] },
-      { text: 'Senthil (Characters)', hints: ['Innocent-looking sidekick', 'Often the recipient of kicks and slaps', 'Legendary comedian'] },
-      { text: 'Muni', hints: ['Ghost possessed character', 'From the Muni / Kanchana franchise', 'Played by Raghava Lawrence'] }
+      { text: 'Guna', hints: ['Mentally ill man in love with "Abhirami"', 'Kanmani Anbodu song', 'Played by Kamal Haasan'] },
+      { text: 'Padayappa', hints: ['Hero who sits on a swing', 'Rival of Neelambari', 'Played by Rajinikanth'] },
+      { text: 'Durai Singam', hints: ['Roaring police officer', 'From Nallur', 'Played by Suriya'] },
+      { text: 'Muni', hints: ['Ghost possessed character', 'Horror-comedy franchise', 'Played by Raghava Lawrence'] }
     ]
   },
   {
@@ -89,12 +131,12 @@ export const importedCategories: Category[] = [
     name: 'Sarcastic & Popular Tamil YouTubers',
     words: [
       { text: 'Madan Gowri', hints: ['Solo creator, daily videos', 'MG Squad', 'Covers news and mysteries'] },
-      { text: 'Village Cooking Channel', hints: ['Massive scale cooking', 'Ends with eating on banana leaves', '"Always Welcomes You!"'] },
+      { text: 'Village Cooking Channel', hints: ['Massive outdoor feasts', 'Ends with eating on banana leaves', '"Always Welcomes You!"'] },
       { text: 'Parithabangal', hints: ['Gopi and Sudhakar', 'Satirical sketches', 'Middle-class life comedy'] },
       { text: 'Mic Set', hints: ['Youth and student comedy', 'Run by Sriram', 'Short films'] },
       { text: 'Eruma Saani', hints: ['Coimbatore/Kongu slang', 'Nostalgic village content', 'Comedy sketches'] },
       { text: 'Plip Plip', hints: ['Sarvs and Gurubaai', 'Adult humor', 'Brutal movie roasting'] },
-      { text: 'Irfan\'s View', hints: ['Food and lifestyle vlogger', 'Travels worldwide for food', 'Mohamed Irfan'] },
+      { text: 'Irfan\'s View', hints: ['Food and lifestyle vlogger', 'Travels worldwide for food', 'Popular Chennai food vlogger'] },
       { text: 'Peppa Foodie', hints: ['Enthusiastic food reviewer', 'Loves spicy street food', 'Dramatic reactions'] },
       { text: 'Black Sheep', hints: ['Large team of creators', 'Comedy, interviews, and web series', 'RJ Vigneshkanth'] },
       { text: 'Jump Cuts', hints: ['Hari Baskar', 'Comedy sketches', 'Relatable daily situations'] },
@@ -109,12 +151,12 @@ export const importedCategories: Category[] = [
       { text: 'Fully Filmy', hints: ['Movie merchandise origin', 'Pop culture discussions', 'Movie reviews'] },
       { text: 'Aadhan Tamil', hints: ['News and interviews', 'Food reviews', 'Documentaries'] },
       { text: 'Idhaykani', hints: ['Tech reviews', 'Gadget unboxing', 'Tamil tech channel'] },
-      { text: 'Tech Boss', hints: ['Tech news', 'Mobile reviews', 'Tamil tech vlogger'] },
+      { text: 'Tech Boss', hints: ['Gadget news', 'Mobile reviews', 'Tamil gadget vlogger'] },
       { text: 'Tamil Trekker', hints: ['Travel vlogger', 'Exploring different countries', 'Adventure content'] },
       { text: 'Foodie Prabhu', hints: ['Food reviews', 'Cooking experiments', 'Vlogger'] },
-      { text: 'Vj Siddhu Vlogs', hints: ['Pranks and public interactions', 'Vj Siddhu', 'High energy vlogs'] },
+      { text: 'Vj Siddhu Vlogs', hints: ['Pranks and public interactions', 'Fun outdoor challenges', 'High energy group videos'] },
       { text: 'Troll Cinema', hints: ['Movie roasts', 'Meme reviews', 'Pop culture'] },
-      { text: 'Cinema Payithiyam', hints: ['Hardcore cinema fans', 'Deep dives into movies', 'Reviews'] },
+      { text: 'Cinema Payithiyam', hints: ['Hardcore movie fans', 'Deep dives into films', 'Reviews'] },
       { text: 'Vishwa Thulasi', hints: ['Couple vloggers', 'Lifestyle and travel', 'Daily vlogs'] },
       { text: 'Aravind SA', hints: ['Stand-up comedian', 'Madrasi da', 'Observational comedy'] },
       { text: 'Alexander Babu', hints: ['Stand-up comedian', 'Alex in Wonderland', 'Musical comedy'] }
@@ -146,7 +188,7 @@ export const importedCategories: Category[] = [
       { text: 'Keerthy Suresh', hints: ['Mahanati / Nadigaiyar Thilagam', 'Rajini Murugan', 'National Award winner'] },
       { text: 'Tamannaah', hints: ['Ayan, Baahubali', 'Kavaalaa', 'Paiyaa'] },
       { text: 'Anushka Shetty', hints: ['Devasena in Baahubali', 'Arundhati', 'Singam'] },
-      { text: 'Shruti Haasan', hints: ['3, 7aum Arivu', 'Singer and actress', 'Kamal Haasan\'s daughter'] },
+      { text: 'Shruti Haasan', hints: ['3, 7aum Arivu', 'Singer and actress', 'Daughter of Ulaganayagan'] },
       { text: 'Santhanam', hints: ['Comedian turned hero', 'Lollu Sabha', 'Boss Engira Bhaskaran'] },
       { text: 'Yogi Babu', hints: ['Current top comedian', 'Mandela', 'Nelson movies regular'] },
       { text: 'Prakash Raj', hints: ['Versatile villain and character actor', 'Ghilli, Singam', 'Multiple National Awards'] },
@@ -163,7 +205,7 @@ export const importedCategories: Category[] = [
       { text: 'Why blood? Same blood', hints: ['Marudhamalai movie', 'Vadivelu comedy', 'English-Tamil absurdity'] },
       { text: 'Aahaa! Onnu kooditangayya', hints: ['Panic realization', 'When enemies unite', 'Vadivelu meme'] },
       { text: 'Building strong-uh basement weak-uh', hints: ['Looks tough, collapses easily', 'Fragile bravado', 'Vadivelu comedy'] },
-      { text: 'Unakku vandha ratham, enakku vandha thakkali chutney-aa?', hints: ['Double standards', 'Pain hypocrisy', 'Manivannan/Vadivelu classic'] },
+      { text: 'Unakku vandha ratham, enakku vandha thakkali chutney-aa?', hints: ['Double standards', 'Pain hypocrisy', 'Classic comedy line'] },
       { text: 'Aaniye pudunga venaam', hints: ['Stop pulling nails', 'Frustration with useless work', 'Friends movie'] },
       { text: 'Sivaji sethuttaara?', hints: ['Discovering old news', 'Extreme ignorance', 'Goundamani meme'] },
       { text: 'I am a very bad boy', hints: ['Villain catchphrase', 'Prakash Raj in Pokkiri', 'Threatening but meme-able'] },
@@ -173,11 +215,11 @@ export const importedCategories: Category[] = [
       { text: 'Maapu... Vachittanda aapu', hints: ['"Son-in-law, they set a trap"', 'Getting caught in a bad situation', 'Vadivelu meme'] },
       { text: 'Hello Dubai kurukku sandhu', hints: ['Fake international call', 'Trying to sound rich', 'Vadivelu in Winner'] },
       { text: 'Peelings... inner peelings', hints: ['Exaggerated emotions', 'Vadivelu crying meme', 'Fake sadness'] },
-      { text: 'Vada poche', hints: ['"The vada is gone"', 'Missing an opportunity', 'Vadivelu and the crow story'] },
+      { text: 'Vada poche', hints: ['"The snack is gone"', 'Missing an opportunity', 'Vadivelu and the crow story'] },
       { text: 'Kudutha kasanja irukku?', hints: ['"Is the money crumpled?"', 'Beggar meme', 'Vadivelu comedy'] },
       { text: 'Soodu soranai', hints: ['"Heat and sense"', 'Asking if someone has shame', 'Common reprimand'] },
       { text: 'Ovvondrayum paathu paathu seiyanum', hints: ['"Must do everything carefully"', 'Perfectionist meme', 'Vadivelu as a contractor'] },
-      { text: 'Risk edukuradhu ellam rusk sapdura madhiri', hints: ['"Taking risks is like eating rusk"', 'Overconfidence', 'Vadivelu meme'] },
+      { text: 'Risk edukuradhu ellam rusk sapdura madhiri', hints: ['"Taking chances is as easy as eating a snack"', 'Overconfidence', 'Vadivelu meme'] },
       { text: 'Enna koduma Sir idhu?', hints: ['"What cruelty is this, Sir?"', 'Prabhu in Chandramukhi', 'Reacting to injustice'] },
       { text: 'Chellam', hints: ['Prakash Raj in Ghilli', 'Creepy but affectionate call', 'Muthupandi\'s catchphrase'] },
       { text: 'Therikkavidalama', hints: ['"Shall we blast?"', 'Ajith in Vedalam', 'Pre-fight hype'] },
@@ -212,12 +254,12 @@ export const importedCategories: Category[] = [
       { text: 'Thaman', hints: ['Boys actor turned composer', 'Boys, Varisu', 'Heavy bass beats'] },
       { text: 'Appadi Podu', hints: ['Ghilli', 'Vijay and Trisha dance', 'Vidyasagar viral hit'] },
       { text: 'Aaluma Doluma', hints: ['Vedalam', 'Ajith\'s mass dance', 'Anirudh composition'] },
-      { text: 'Mankatha Theme', hints: ['Ajith\'s ultimate intro music', 'Yuvan Shankar Raja BGM', 'Heist thriller theme'] },
+      { text: 'Mankatha Theme', hints: ['Ajith\'s ultimate intro music', 'Yuvan Shankar Raja BGM', 'Gambling heist movie'] },
       { text: 'Arabic Kuthu', hints: ['Beast', 'Halamithi Habibo', 'Anirudh viral song'] },
       { text: 'Enjoy Enjaami', hints: ['Dhee and Arivu', 'Independent Tamil hit', 'Produced by Santhosh Narayanan'] },
       { text: 'Tum Tum', hints: ['Enemy movie', 'Wedding dance viral trend', 'Thaman composition'] },
       { text: 'Kavaalaa', hints: ['Jailer', 'Tamannaah dance', 'Anirudh hit'] },
-      { text: 'Hukum', hints: ['Jailer', 'Rajinikanth mass anthem', 'Tiger Ka Hukum'] },
+      { text: 'Hukum', hints: ['Jailer', 'Rajinikanth mass anthem', 'Muthuvel Pandian\'s anthem'] },
       { text: 'Pudhu Vellai Mazhai', hints: ['Roja', 'Snow romance song', 'A.R. Rahman classic'] },
       { text: 'Thendral Vandhu', hints: ['Avatharam', 'Ilaiyaraaja masterpiece', 'Soothing melody'] },
       { text: 'Kannaana Kanney', hints: ['Viswasam', 'Father-daughter emotional song', 'D. Imman National Award song'] },

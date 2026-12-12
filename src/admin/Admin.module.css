@@ -1,0 +1,208 @@
+/* Editor page: a tool used a few times a day, so motion is limited to
+   feedback (press, toast) and bridging content that would otherwise pop in. */
+
+.page {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  min-height: 100dvh;
+  background: var(--bg-color);
+  padding: var(--spacing-lg) var(--spacing-md) 6rem;
+  font-size: 16px;
+  user-select: text; /* the game disables selection; editors need it */
+}
+
+.title { font-size: 1.4rem; font-weight: 700; }
+.muted { color: var(--text-muted); font-size: 0.9rem; }
+.error { color: var(--accent-color); font-size: 0.9rem; }
+.warn { color: var(--accent-color); font-size: 0.8rem; }
+.count { color: var(--text-muted); font-size: 0.85rem; margin: var(--spacing-md) 0 var(--spacing-sm); }
+
+.page input,
+.page select {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--card-bg);
+  color: var(--text-main);
+  outline: none;
+  transition: border-color 150ms ease;
+}
+.page input:focus,
+.page select:focus { border-color: var(--primary-color); }
+.page input[aria-invalid='true'] { border-color: var(--accent-color); }
+
+/* ---------- Buttons: press feedback ---------- */
+.primary,
+.ghost,
+.iconBtn,
+.addBtn {
+  font-size: 15px;
+  transition: transform 160ms var(--ease-out), background-color 150ms ease, opacity 150ms ease;
+}
+.primary:active:not(:disabled),
+.ghost:active:not(:disabled),
+.iconBtn:active:not(:disabled),
+.addBtn:active { transform: scale(0.97); }
+
+.primary {
+  background: var(--primary-color);
+  color: #fff;
+  padding: 0.6rem 1.2rem;
+  border-radius: var(--radius-full);
+  font-weight: 600;
+}
+.primary:disabled { opacity: 0.35; cursor: default; }
+
+.ghost {
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-full);
+  color: var(--text-muted);
+}
+
+.iconBtn {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  color: var(--text-muted);
+}
+.iconBtn:disabled { opacity: 0.4; }
+
+.addBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  width: 100%;
+  padding: 0.8rem;
+  border: 1.5px dashed var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ghost:hover,
+  .iconBtn:hover:not(:disabled) { background: rgba(0, 0, 0, 0.05); }
+  .addBtn:hover { background: rgba(0, 0, 0, 0.03); }
+}
+
+/* ---------- Login ---------- */
+.loginCard {
+  max-width: 22rem;
+  margin: 10vh auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  background: var(--card-bg);
+  padding: var(--spacing-xl) var(--spacing-lg);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+.logo { width: 3.5rem; height: 3.5rem; object-fit: contain; }
+.field { display: flex; flex-direction: column; gap: var(--spacing-xs); font-size: 0.85rem; font-weight: 600; }
+
+/* ---------- Editor ---------- */
+.editor { max-width: 44rem; margin: 0 auto; }
+
+.topBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+}
+.topActions { display: flex; gap: var(--spacing-xs); }
+
+.filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+}
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--text-muted);
+}
+.search svg { position: absolute; left: 0.7rem; pointer-events: none; }
+.search input { padding-left: 2.1rem; }
+
+@media (max-width: 560px) {
+  .filters { grid-template-columns: 1fr; }
+}
+
+.list { display: flex; flex-direction: column; gap: var(--spacing-sm); }
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  transition: border-color 150ms ease;
+}
+.card[data-dirty='true'] { border-color: var(--primary-color); }
+
+.cardHead { display: flex; gap: var(--spacing-sm); align-items: center; }
+.wordInput { font-weight: 600; }
+
+.hints { display: flex; flex-direction: column; gap: var(--spacing-xs); }
+.hintField { display: flex; flex-direction: column; gap: 2px; }
+
+.cardActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+}
+
+/* Content that appears on demand eases in instead of popping. */
+.addCard,
+.cardActions {
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* ---------- Toast: slides up from the bottom, leaves the same way ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  translate: -50% 0;
+  max-width: calc(100vw - 2rem);
+  padding: 0.7rem 1.1rem;
+  border-radius: var(--radius-full);
+  background: var(--primary-color);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(calc(100% + 1.25rem));
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+.toast[data-kind='error'] { background: var(--accent-color); }
+.toast[data-open='true'] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast { transform: none; }
+  .addCard,
+  .cardActions {
+    @starting-style { transform: none; }
+  }
+  .primary:active:not(:disabled),
+  .ghost:active:not(:disabled),
+  .iconBtn:active:not(:disabled),
+  .addBtn:active { transform: none; }
+}

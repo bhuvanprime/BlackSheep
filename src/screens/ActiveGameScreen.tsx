@@ -3,6 +3,8 @@ import { useNavigate, Navigate } from 'react-router-dom';
 import { useGameStore } from '../store/useGameStore';
 import { Clock } from 'lucide-react';
 import styles from './ActiveGameScreen.module.css';
+import { AdBanner } from '../components/AdBanner';
+import { ADSENSE_TIMER_SLOT } from '../ads';
 
 export function ActiveGameScreen() {
   const navigate = useNavigate();
@@ -78,6 +80,9 @@ export function ActiveGameScreen() {
           Game Over
         </button>
       </div>
+
+      {/* The only screen with an ad: players are talking, not tapping. */}
+      <AdBanner slot={ADSENSE_TIMER_SLOT} />
     </div>
   );
 }

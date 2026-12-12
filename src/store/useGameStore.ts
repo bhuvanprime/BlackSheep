@@ -18,6 +18,7 @@ interface StoreState {
   updatePlayer: (id: string, name: string) => void;
   addCategory: (category: Omit<Category, 'id'>) => void;
   removeCategory: (id: string) => void;
+  setBuiltInCategories: (categories: Category[]) => void;
   toggleCategorySelection: (id: string) => void;
   startGame: () => void;
   nextPlayerReveal: () => void;
@@ -138,6 +139,19 @@ export const useGameStore = create<StoreState>()(
         selectedCategoryIds: state.selectedCategoryIds.filter(catId => catId !== id)
       })),
 
+      // Replaces the built-in categories (e.g. with the ones loaded from the
+      // Google Sheet) while keeping the user's custom categories.
+      setBuiltInCategories: (builtIn) => set((state) => {
+        const custom = state.categories.filter(c => c.isCustom);
+        const categories = [...builtIn, ...custom];
+        const ids = new Set(categories.map(c => c.id));
+        const kept = state.selectedCategoryIds.filter(id => ids.has(id));
+        return {
+          categories,
+          selectedCategoryIds: kept.length > 0 ? kept : categories.slice(0, 1).map(c => c.id),
+        };
+      }),
+
       toggleCategorySelection: (id) => set((state) => ({
         selectedCategoryIds: state.selectedCategoryIds.includes(id)
           ? state.selectedCategoryIds.filter(catId => catId !== id)
@@ -244,7 +258,15 @@ export const useGameStore = create<StoreState>()(
     }),
     {
       name: 'imposter-game-storage',
-      version: 1, // Bumping version to force refresh of the new categories
+      // Bump the version whenever the built-in word data changes. The
+      // migration swaps in the latest built-in categories and keeps the
+      // user's players, settings and custom categories.
+      version: 2,
+      migrate: (persisted) => {
+        const saved = (persisted ?? {}) as Partial<StoreState>;
+        const custom = (saved.categories ?? []).filter(c => c.isCustom);
+        return { ...saved, categories: [...defaultCategories, ...custom] } as StoreState;
+      },
       partialize: (state) => ({
         settings: state.settings,
         players: state.players,
